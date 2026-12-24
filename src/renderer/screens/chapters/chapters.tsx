@@ -15,21 +15,27 @@ export default function ChaptersScreen() {
 
   const chapters = card?.chapters ?? []
 
-  const addChapter = useGroupsData((s) => s.addChapter)
-  const updateChapter = useGroupsData((s) => s.updateChapter)
-  const deleteChapter = useGroupsData((s) => s.deleteChapter)
+  const addChapter = useGroupsData(s => s.addChapter)
+  const updateChapter = useGroupsData(s => s.updateChapter)
+  const deleteChapter = useGroupsData(s => s.deleteChapter)
 
   const renderChapter = (chapterId: number, play: boolean) => {
-    navigate(`/groups/${groupId}/cards/${cardId}/chapters/${chapterId}?play=${play ? 1 : 0}`)
+    navigate(
+      `/groups/${groupId}/cards/${cardId}/chapters/${chapterId}?play=${play ? 1 : 0}`
+    )
   }
 
-  if (!isValid) return <div className="text-white">Erreur : identifiants invalides.</div>
+  if (!isValid)
+    return <div className="text-white">Erreur : identifiants invalides.</div>
   if (!isLoaded) return <div className="text-white">Chargement…</div>
-  if (!card) return <div className="text-white">Erreur : carte introuvable.</div>
+  if (!card)
+    return <div className="text-white">Erreur : carte introuvable.</div>
 
   return (
     <Flex direction="column" gap="3" p="4" style={{ width: '100%' }}>
-      <Text size="6" weight="bold">{card.title}</Text>
+      <Text size="6" weight="bold">
+        {card.title}
+      </Text>
 
       {chapters.length === 0 ? (
         <Text color="gray">Aucun chapitre.</Text>
@@ -37,43 +43,53 @@ export default function ChaptersScreen() {
         <Flex direction="column" gap="2">
           {chapters.map((chapter, index) => (
             <ChapterItem
-              key={chapter.id}
               chapter={chapter}
               index={index}
-              onSelect={() => navigate(`/groups/${groupId}/cards/${cardId}/chapters/${index + 1}`)}
-              onRename={(title) => updateChapter(cardId, chapter.id, title)}
+              key={chapter.id}
               onDelete={() => deleteChapter(cardId, chapter.id)}
-              onPlayMode={() => renderChapter(chapter.id, true)}
               onEditMode={() => renderChapter(chapter.id, false)}
+              onPlayMode={() => renderChapter(chapter.id, true)}
+              onRename={title => updateChapter(cardId, chapter.id, title)}
+              onSelect={() =>
+                navigate(
+                  `/groups/${groupId}/cards/${cardId}/chapters/${index + 1}`
+                )
+              }
             />
           ))}
         </Flex>
       )}
 
-      <Flex justify="center" gap="3">
+      <Flex gap="3" justify="center">
         <Creator
+          create={title => addChapter(groupId, cardId, title)}
           placeholder="Nouveau chapitre"
-          create={(title) => addChapter(groupId, cardId, title)}
         />
 
         <Button
-          type="button"
-          onClick={() => navigate(`/groups/${groupId}/cards/${cardId}/chapters/${chapters[0]?.id}/${chapters.length}?play=1`)}
           disabled={chapters.length === 0}
+          onClick={() =>
+            navigate(
+              `/groups/${groupId}/cards/${cardId}/chapters/${chapters[0]?.id}/${chapters.length}?play=1`
+            )
+          }
+          type="button"
         >
           Play All
         </Button>
 
         <Button
-          type="button"
-          onClick={() => navigate(`/groups/${groupId}/cards/${cardId}/chapters/${chapters[0]?.id}/${chapters.length}?play=0`)}
           disabled={chapters.length === 0}
+          onClick={() =>
+            navigate(
+              `/groups/${groupId}/cards/${cardId}/chapters/${chapters[0]?.id}/${chapters.length}?play=0`
+            )
+          }
+          type="button"
         >
           Edit All
         </Button>
       </Flex>
-
-
     </Flex>
   )
 }
@@ -88,7 +104,15 @@ type ChapterItemProps = {
   onEditMode: () => void
 }
 
-function ChapterItem({ chapter, index, onSelect, onRename, onDelete, onPlayMode, onEditMode }: ChapterItemProps) {
+function ChapterItem({
+  chapter,
+  index,
+  onSelect,
+  onRename,
+  onDelete,
+  onPlayMode,
+  onEditMode,
+}: ChapterItemProps) {
   const [isEditing, setIsEditing] = useState(false)
   const [draft, setDraft] = useState(chapter.title)
 
@@ -111,40 +135,47 @@ function ChapterItem({ chapter, index, onSelect, onRename, onDelete, onPlayMode,
         <Flex
           align="center"
           gap="4"
-          p="3"
           onClick={isEditing ? undefined : onSelect}
+          p="3"
           style={{
             backgroundColor: '#324158',
             borderRadius: '8px',
             cursor: isEditing ? 'default' : 'pointer',
           }}
-
         >
-          <Text size="5" weight="bold">{index + 1}</Text>
+          <Text size="5" weight="bold">
+            {index + 1}
+          </Text>
 
           {isEditing ? (
             <>
               <TextField.Root
                 autoFocus
-                value={draft}
-                style={{ flex: 1 }}
-                onChange={(e) => setDraft(e.target.value)}
-                onClick={(e) => e.stopPropagation()}
-                onKeyDown={(e) => {
+                onChange={e => setDraft(e.target.value)}
+                onClick={e => e.stopPropagation()}
+                onKeyDown={e => {
                   e.stopPropagation()
                   if (e.key === 'Enter') save()
                   if (e.key === 'Escape') setIsEditing(false)
                 }}
+                style={{ flex: 1 }}
+                value={draft}
               />
               <Button
+                onClick={e => {
+                  e.stopPropagation()
+                  setIsEditing(false)
+                }}
                 variant="soft"
-                onClick={(e) => { e.stopPropagation(); setIsEditing(false) }}
               >
                 Cancel
               </Button>
               <Button
                 disabled={draft.trim().length === 0}
-                onClick={(e) => { e.stopPropagation(); save() }}
+                onClick={e => {
+                  e.stopPropagation()
+                  save()
+                }}
               >
                 Save
               </Button>
@@ -155,25 +186,33 @@ function ChapterItem({ chapter, index, onSelect, onRename, onDelete, onPlayMode,
                 {chapter.title}
               </Text>
               <Button
+                onClick={e => {
+                  e.stopPropagation()
+                  onEditMode()
+                }}
                 variant="soft"
-                onClick={(e) => { e.stopPropagation(); onEditMode() }}
               >
                 Edit
               </Button>
               <Button
+                onClick={e => {
+                  e.stopPropagation()
+                  onPlayMode()
+                }}
                 variant="outline"
-                onClick={(e) => { e.stopPropagation(); onPlayMode() }}
               >
                 Play
               </Button>
-              <Badge>{count} question{count > 1 ? 's' : ''}</Badge>
+              <Badge>
+                {count} question{count > 1 ? 's' : ''}
+              </Badge>
             </>
           )}
         </Flex>
       }
     >
-      <ContextMenuItem title="Renommer" onClickFunction={startEdit} />
-      <ContextMenuItem title="Supprimer" onClickFunction={() => onDelete()} />
+      <ContextMenuItem onClickFunction={startEdit} title="Renommer" />
+      <ContextMenuItem onClickFunction={() => onDelete()} title="Supprimer" />
     </ContextMenuWrapper>
   )
 }

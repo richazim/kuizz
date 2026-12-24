@@ -1,6 +1,6 @@
 # Kuizz
 
-## Rôle
+## Quelques Rôles
 
 ### Rôle du dossier .vscode
 
@@ -9,6 +9,15 @@ Ce dossier contient les réglages de VS Code propres au projet : extensions reco
 ### Rôle du dossier .github
 
 Ce dossier contient la configuration liée à GitHub : les workflows GitHub Actions (tests, build, publication), les modèles d'issues et de pull requests.
+
+- Workflow release.yml: 
+
+Ce workflow construit et publie automatiquement une application Electron sur macOS, Linux et Windows lorsque vous poussez un tag de version, par exemple :
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
 
 ### Rôle du fichier .npmrc
 

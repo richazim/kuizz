@@ -1,4 +1,3 @@
-// renderer/hooks/custom/useCardChapterQuestions.ts
 import { useEffect, useMemo } from 'react'
 import { useGroupCardChapters } from './useGroupCardChapters'
 import { useParams, useSearchParams } from 'react-router-dom'
@@ -30,16 +29,9 @@ export function useCardChapterQuestions() {
 
   useEffect(() => {
     init(selectedChapters)
-    // console.log("Selected chapters", selectedChapters)
   }, [init, selectedChapters, chapterId, chapterIdMax])
 
 
-  // Référence stable : `?? []` créerait un tableau neuf à chaque rendu
-  // const questions = useMemo(() => chapter?.questions ?? [], [chapter])
-
-  // const choosenChaptersQuestions = useMemo(() => {
-  //   return chosenChapters.flatMap((chapter) => chapter.questions)
-  // }, [chosenChapters])
 
   return {
     ...base,                 // groupId, cardId, isValid, isLoaded, card
@@ -47,7 +39,5 @@ export function useCardChapterQuestions() {
     chapterMaxIndex,
     playParam,
     selectedChapters,
-    // questions: choosenChaptersQuestions,               // QuestionWithAnswers[] triées par position
-    // questionCount: questions.length,
   }
 }

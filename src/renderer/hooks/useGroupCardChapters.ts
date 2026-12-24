@@ -1,4 +1,3 @@
-// renderer/hooks/custom/useCardChapters.ts
 import { useParams } from 'react-router-dom'
 import { useGroupsData } from 'renderer/store/zustand/useGroupsData'
 

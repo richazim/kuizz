@@ -1,28 +1,23 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import QAndAEdition from 'renderer/components/QAndAEdition'
 import QAndAPlayer from 'renderer/components/QAndAPlayer'
 import { useCardChapterQuestions } from 'renderer/hooks/useCardChaptersQuestions'
-import { removeQuSize0, resetCorrect, useChForPlayer } from 'renderer/store/zustand/useChForPlayer'
-import { ChapterWithQuestions } from 'shared/types/quiz'
+import {
+  removeQuSize0,
+  useChForPlayer,
+} from 'renderer/store/zustand/useChForPlayer'
 
 export default function Quiz() {
   const [chapterStep, setChapterStep] = useState(1)
-  const init = useChForPlayer(s => s.init);
+  const init = useChForPlayer(s => s.init)
 
-  const {
-    isValid,
-    isLoaded,
-    card,
-    selectedChapters,
-    // chapter,
-    playParam,
-  } = useCardChapterQuestions()
+  const { isValid, isLoaded, card, selectedChapters, playParam } =
+    useCardChapterQuestions()
 
   useEffect(() => {
-    const ch2 = removeQuSize0(selectedChapters);
+    const ch2 = removeQuSize0(selectedChapters)
     init(ch2)
-  }, [selectedChapters])
-
+  }, [selectedChapters, init])
 
   const incrementChapterStep = () => {
     if (chapterStep < selectedChapters.length) {
@@ -47,20 +42,11 @@ export default function Quiz() {
   return (
     <div className="text-white">
       <h2>
-        {selectedChapters[chapterStep - 1]?.title} ({chapterStep}/{selectedChapters.length})
+        {selectedChapters[chapterStep - 1]?.title} ({chapterStep}/
+        {selectedChapters.length})
       </h2>
-      <ul>
-        {/* {questions.map((q) => (
-          <li key={q.id}>
-            {q.question}
-            <ul>
-              {q.answers.map((a) => (
-                <li key={a.id}>{a.answer} {a.isCorrect && '✅'}</li>
-              ))}
-            </ul>
-          </li>
-        ))} */}
 
+      <ul>
         {!playParam ? (
           <QAndAEdition
             chapterStep={chapterStep}
@@ -71,9 +57,9 @@ export default function Quiz() {
         ) : (
           <QAndAPlayer
             chapterStep={chapterStep}
-            selectedChapters={selectedChapters}
             decrementChapterStep={decrementChapterStep}
             incrementChapterStep={incrementChapterStep}
+            selectedChapters={selectedChapters}
           />
         )}
       </ul>

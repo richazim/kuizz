@@ -1,12 +1,12 @@
-import { Link, LinkProps } from 'react-router-dom'
+import { Link, type LinkProps } from 'react-router-dom'
 
 const LinkWithGoBackEnabled = (props: LinkProps) => (
- <Link
-  {...props}
-  state={{
-   ...props.state,
-   canGoBack: true,
-  }}
- />
+  <Link
+    {...props}
+    state={{
+      ...props.state,
+      canGoBack: true,
+    }}
+  />
 )
-export default LinkWithGoBackEnabled;
+export default LinkWithGoBackEnabled

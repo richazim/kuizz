@@ -1,5 +1,4 @@
 import { Outlet } from "react-router-dom";
-import Creator from "renderer/components/Creator";
 import Navbar from "renderer/components/Navbar";
 
 export default function GroupLayout() {

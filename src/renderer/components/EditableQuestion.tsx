@@ -4,15 +4,41 @@ import ContextMenuWrapper from './ContextMenu/ContextMenuWrapper'
 import ContextMenuItem from './ContextMenu/ContextMenuItem'
 
 import ReactMarkdown from 'react-markdown'
+/*
+Plugin de ReactMarkdown (rehype-highlight) qui gère :
+- la coloration syntaxique des blocs de code avec highlight.js
+- la reconnaissance du langage indiqué après les ``` (ex. ```ts, ```python)
+- l'ajout de classes CSS (hljs-keyword, hljs-string, etc.), stylées par le thème importé (github-dark.css)
+*/
 import rehypeHighlight from 'rehype-highlight'
-import 'highlight.js/styles/github-dark.css' // : github.css pour le thème light et github-dark.css pour le sombre
+/*
+Plugin de ReactMarkdown (remark-gfm) qui gère la syntaxe GitHub Flavored Markdown :
+- les tableaux
+- les listes de tâches (- [ ] et - [x])
+- le texte barré (~~texte~~)
+- les liens automatiques (URL et adresses e-mail)
+- les notes de bas de page ([^1])
+*/
+import remarkGfm from 'remark-gfm'
+/**
+ * Fichier CSS pour appliquer le style GitHub (thème sombre) au Markdown rendu :
+ * titres, listes, tableaux, citations, liens et blocs de code.
+ * Il cible uniquement les éléments placés dans un conteneur ayant la classe "markdown-body".
+ * Les couleurs de la syntaxe du code viennent, elles, du thème highlight.js (github-dark.css).
+ */
+import 'github-markdown-css/github-markdown-dark.css'
+// Appliquer du style au code de React Markdown : github.css pour le thème light et github-dark.css pour le sombre
+import 'highlight.js/styles/github-dark.css'
 
 type EditableQuestionProps = {
   value: string
   onSave: (newValue: string) => Promise<void> | void
 }
 
-export default function EditableQuestion({ value, onSave }: EditableQuestionProps) {
+export default function EditableQuestion({
+  value,
+  onSave,
+}: EditableQuestionProps) {
   const [isEditing, setIsEditing] = useState(false)
 
   const handleSave = async (newValue: string) => {
@@ -27,7 +53,7 @@ export default function EditableQuestion({ value, onSave }: EditableQuestionProp
   return (
     <ContextMenuWrapper
       trigger={
-        <Box p="4" width="100%" style={{ border: '2px solid white' }}>
+        <Box p="4" style={{ border: '2px solid white' }} width="100%">
           {isEditing ? (
             <EditMode
               initialValue={value}
@@ -35,12 +61,15 @@ export default function EditableQuestion({ value, onSave }: EditableQuestionProp
               onSave={handleSave}
             />
           ) : (
-            <DisplayMode value={value} onEdit={() => setIsEditing(true)} />
+            <DisplayMode onEdit={() => setIsEditing(true)} value={value} />
           )}
         </Box>
       }
     >
-      <ContextMenuItem title="Edit" onClickFunction={() => setIsEditing(true)} />
+      <ContextMenuItem
+        onClickFunction={() => setIsEditing(true)}
+        title="Edit"
+      />
     </ContextMenuWrapper>
   )
 }
@@ -79,26 +108,26 @@ function EditMode({ initialValue, onSave, onCancel }: EditModeProps) {
     <Flex direction="column" gap="3">
       <TextArea
         autoFocus
-        value={draft}
-        onChange={(e) => setDraft(e.target.value)}
+        onChange={e => setDraft(e.target.value)}
+        onClick={e => e.stopPropagation()}
         onKeyDown={handleKeyDown}
-        onClick={(e) => e.stopPropagation()}
+        value={draft}
       />
-      <Flex direction="row" justify="center" gap="4">
+      <Flex direction="row" gap="4" justify="center">
         <Button
-          variant="soft"
           disabled={isSaving}
-          onClick={(e) => {
+          onClick={e => {
             e.stopPropagation()
             onCancel()
           }}
+          variant="soft"
         >
           Cancel
         </Button>
         <Button
-          loading={isSaving}
           disabled={draft.trim().length === 0}
-          onClick={(e) => {
+          loading={isSaving}
+          onClick={e => {
             e.stopPropagation()
             save()
           }}
@@ -117,14 +146,24 @@ type DisplayModeProps = {
 
 function DisplayMode({ value, onEdit }: DisplayModeProps) {
   return (
-    <Flex direction="row" gap="2" align="start">
-      <Text size="5" weight="bold">Q:</Text>
+    <Flex align="start" direction="row" gap="2">
+      <Text size="5" weight="bold">
+        Q:
+      </Text>
       <Box
-        onDoubleClick={onEdit}
         className="markdown-body"
-        style={{ wordBreak: 'break-word', cursor: 'text', minWidth: 0, flex: 1 }}
+        onDoubleClick={onEdit}
+        style={{
+          wordBreak: 'break-word',
+          cursor: 'text',
+          minWidth: 0,
+          flex: 1,
+        }}
       >
-        <ReactMarkdown rehypePlugins={[rehypeHighlight]}>
+        <ReactMarkdown
+          rehypePlugins={[rehypeHighlight]}
+          remarkPlugins={[remarkGfm]}
+        >
           {value}
         </ReactMarkdown>
       </Box>

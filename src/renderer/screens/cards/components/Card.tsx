@@ -1,9 +1,7 @@
-import { Badge, Box, Flex, IconButton, Text, Tooltip } from '@radix-ui/themes'
+import { Flex, IconButton, Text, Tooltip } from '@radix-ui/themes'
 import { FaPlay } from 'react-icons/fa'
 import { MdOutlineEdit } from 'react-icons/md'
 import useNavigateWithGoBack from 'renderer/hooks/custom/useNavigateWithGoBack'
-import { chapters } from '../../../../db/schemas';
-import { useGroupCardChapters } from 'renderer/hooks/useGroupCardChapters';
 import { useGroupsData } from 'renderer/store/zustand/useGroupsData';
 
 type CardProps = {

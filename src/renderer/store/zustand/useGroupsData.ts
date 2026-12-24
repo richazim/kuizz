@@ -51,6 +51,38 @@ const patchCardChapters = (
     ),
   }))
 
+// Change l'état d'une seule réponse, sans toucher aux autres
+const setAnswerCorrect = async (
+  set: (partial: Partial<GroupsState>) => void,
+  get: () => GroupsState,
+  chapterId: number,
+  questionId: number,
+  answerId: number,
+  isCorrect: boolean
+) => {
+  const answer = findChapter(get().groups, chapterId)
+    ?.questions.find(q => q.id === questionId)
+    ?.answers.find(a => a.id === answerId)
+
+  // réponse introuvable, ou déjà dans le bon état
+  if (!answer || answer.isCorrect === isCorrect) return
+
+  try {
+    await window.App.answers.update(answerId, { isCorrect })
+    set({
+      groups: patchQuestion(get().groups, chapterId, questionId, q => ({
+        ...q,
+        answers: q.answers.map(a =>
+          a.id === answerId ? { ...a, isCorrect } : a
+        ),
+      })),
+      error: null,
+    })
+  } catch (e) {
+    set({ error: errorMessage(e) })
+  }
+}
+
 type GroupsState = {
   groups: GroupWithCards[]
   isLoaded: boolean
@@ -80,6 +112,7 @@ type GroupsState = {
     questionId: number,
     data: { question?: string; why?: string }
   ) => Promise<void>
+  deleteQuestion: (questionId: number) => Promise<void>
   addAnswer: (
     chapterId: number,
     questionId: number,
@@ -91,7 +124,17 @@ type GroupsState = {
     answerId: number,
     data: { answer?: string }
   ) => Promise<void>
+  markCorrectButResetOthers: (
+    chapterId: number,
+    questionId: number,
+    answerId: number
+  ) => Promise<void>
   markCorrect: (
+    chapterId: number,
+    questionId: number,
+    answerId: number
+  ) => Promise<void>
+  markUncorrect: (
     chapterId: number,
     questionId: number,
     answerId: number
@@ -278,6 +321,27 @@ export const useGroupsData = create<GroupsState>()((set, get) => ({
     }
   },
 
+  deleteQuestion: async (questionId: number) => {
+    try {
+      await window.App.questions.delete(questionId) // cascade : ie. la suppression de question entraine la suppression de ses réponses
+      set({
+        groups: get().groups.map(g => ({
+          ...g,
+          cards: g.cards.map(c => ({
+            ...c,
+            chapters: c.chapters.map(ch => ({
+              ...ch,
+              questions: ch.questions.filter(q => q.id !== questionId),
+            })),
+          })),
+        })),
+        error: null,
+      })
+    } catch (e) {
+      set({ error: errorMessage(e) })
+    }
+  },
+
   addAnswer: async (chapterId, questionId, text) => {
     const value = text.trim()
     const question = findChapter(get().groups, chapterId)?.questions.find(
@@ -318,7 +382,7 @@ export const useGroupsData = create<GroupsState>()((set, get) => ({
     }
   },
 
-  markCorrect: async (chapterId, questionId, answerId) => {
+  markCorrectButResetOthers: async (chapterId, questionId, answerId) => {
     const question = findChapter(get().groups, chapterId)?.questions.find(
       q => q.id === questionId
     )
@@ -329,6 +393,8 @@ export const useGroupsData = create<GroupsState>()((set, get) => ({
     )
     if (changed.length === 0) return
     try {
+      // Marquer comme correct la réponse selectionné answerId
+      // tout en marquand les autres réponses de questionId incorrects
       await Promise.all(
         changed.map(a =>
           window.App.answers.update(a.id, { isCorrect: a.id === answerId })
@@ -343,5 +409,13 @@ export const useGroupsData = create<GroupsState>()((set, get) => ({
     } catch (e) {
       set({ error: errorMessage(e) })
     }
+  },
+
+  markCorrect: async (chapterId, questionId, answerId) => {
+    setAnswerCorrect(set, get, chapterId, questionId, answerId, true)
+  },
+
+  markUncorrect: async (chapterId, questionId, answerId) => {
+    setAnswerCorrect(set, get, chapterId, questionId, answerId, false)
   },
 }))

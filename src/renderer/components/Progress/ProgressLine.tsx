@@ -1,27 +1,28 @@
-import * as React from "react";
-import { Progress } from "radix-ui";
-import "./progress_line.css";
+import * as React from 'react'
+import { Progress } from 'radix-ui'
+import './progress_line.css'
 
-const ProgressLine = ({progress}: {progress: number}) => {
+const ProgressLine = ({ progress }: { progress: number }) => {
+  React.useEffect(() => {
+    // const timer = setTimeout(() => setProgress(40), 500);
+    // return () => clearTimeout(timer);
+  }, [])
 
-	React.useEffect(() => {
-		// const timer = setTimeout(() => setProgress(66), 500);
-		// return () => clearTimeout(timer);
-	}, []);
-
-	return (
-		<Progress.Root className="ProgressRoot" value={progress}
+  return (
+    <Progress.Root
+      className="ProgressRoot"
       style={{
-        width: '100%'
+        width: '100%',
       }}
+      value={progress}
     >
-			<Progress.Indicator
-				className="ProgressIndicator"
-				style={{ transform: `translateX(-${100 - progress}%)` }}
+      <Progress.Indicator
+        className="ProgressIndicator"
         color="white"
-			/>
-		</Progress.Root>
-	);
-};
+        style={{ transform: `translateX(-${100 - progress}%)` }}
+      />
+    </Progress.Root>
+  )
+}
 
-export default ProgressLine;
+export default ProgressLine

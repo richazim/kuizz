@@ -4,9 +4,9 @@ import { FaPlus } from 'react-icons/fa'
 import TooltipWrapper from './Tooltip/TootipWrapper'
 
 type StepperProps = {
-  total: number                 // ex: nombre de chapitres de la carte
+  total: number // ex: nombre de chapitres de la carte
   title?: string
-  onAdd?: () => void            // clic sur "+" à la dernière étape
+  onAdd?: () => void // clic sur "+" à la dernière étape
   children: (step: number) => ReactNode
 }
 
@@ -42,8 +42,8 @@ export default function Stepper({
       {children(step)}
 
       <Box
-        position="fixed"
         bottom="3"
+        position="fixed"
         style={{
           left: '50%',
           transform: 'translateX(-50%)',
@@ -51,16 +51,16 @@ export default function Stepper({
           border: '2px solid white',
         }}
       >
-        <Flex direction="row" justify="between" gap="9">
+        <Flex direction="row" gap="9" justify="between">
           <button
-            type="button"
-            onClick={goPrevious}
             disabled={isFirst}
+            onClick={goPrevious}
             style={{
               padding: '8px 8px 8px 15px',
               backgroundColor: isFirst ? 'transparent' : 'orange',
               height: '100%',
             }}
+            type="button"
           >
             Retour
           </button>
@@ -70,14 +70,14 @@ export default function Stepper({
           </span>
 
           <button
-            type="button"
-            onClick={goNext}
             disabled={isLast}
+            onClick={goNext}
             style={{
               padding: '8px 15px 8px 8px',
               backgroundColor: isLast ? 'transparent' : 'orange',
               height: '100%',
             }}
+            type="button"
           >
             Suivant
           </button>
@@ -91,10 +91,10 @@ export default function Stepper({
         >
           <Flex direction="row" justify="center">
             <button
-              type="button"
-              onClick={onAdd}
               aria-label="Ajouter une Q&A"
+              onClick={onAdd}
               style={{ backgroundColor: 'blue' }}
+              type="button"
             >
               <FaPlus size={70} />
             </button>

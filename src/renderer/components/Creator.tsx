@@ -7,7 +7,10 @@ type CreatorProps = {
   placeholder?: string
 }
 
-export default function Creator({ create, placeholder = 'Name' }: CreatorProps) {
+export default function Creator({
+  create,
+  placeholder = 'Name',
+}: CreatorProps) {
   const [input, setInput] = useState('')
   const [isCreating, setIsCreating] = useState(false)
 
@@ -29,20 +32,20 @@ export default function Creator({ create, placeholder = 'Name' }: CreatorProps) 
   return (
     <>
       <input
-        type="text"
         className="input outline-0 border-2 border-[#333]"
-        value={input}
-        onChange={(e) => setInput(e.target.value)}
-        onKeyDown={(e) => {
+        disabled={isCreating}
+        onChange={e => setInput(e.target.value)}
+        onKeyDown={e => {
           if (e.key === 'Enter') {
             e.preventDefault()
             submit()
           }
         }}
         placeholder={placeholder}
-        disabled={isCreating}
+        type="text"
+        value={input}
       />
-      <Button onClick={submit} disabled={!canSubmit} loading={isCreating}>
+      <Button disabled={!canSubmit} loading={isCreating} onClick={submit}>
         Create
       </Button>
     </>

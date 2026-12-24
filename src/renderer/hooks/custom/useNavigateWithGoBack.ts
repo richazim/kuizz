@@ -1,7 +1,7 @@
-import { NavigateOptions, To, useNavigate } from 'react-router-dom';
+import { type NavigateOptions, type To, useNavigate } from 'react-router-dom'
 
 const useNavigateWithGoBack = (canGoBack: boolean) => {
-  const navigate = useNavigate();
+  const navigate = useNavigate()
 
   return (to: To, opts?: NavigateOptions) =>
     navigate(to, {
@@ -10,6 +10,6 @@ const useNavigateWithGoBack = (canGoBack: boolean) => {
         ...opts?.state,
         canGoBack: canGoBack,
       },
-    });
-};
-export default useNavigateWithGoBack;
+    })
+}
+export default useNavigateWithGoBack

@@ -1,11 +1,21 @@
 import { useEffect, useState } from 'react'
-import { Avatar, Badge, Button, Card, Flex, Heading, Separator, Text } from '@radix-ui/themes'
+import {
+  Avatar,
+  Badge,
+  Button,
+  Card,
+  Flex,
+  Heading,
+  Separator,
+  Text,
+} from '@radix-ui/themes'
 import { FaLinkedin } from 'react-icons/fa'
 
 const LINKEDIN_URL = 'https://www.linkedin.com/in/azimsaibou/'
 const BIBLE_URL =
   'https://www.biblegateway.com/passage/?search=Jean%201&version=LSG'
-const AVATAR_URL = 'https://drive.google.com/thumbnail?id=1rtr_cAkHYQ1vKwDA2JmoFa9oUf8ywaF2&sz=s4000'
+const AVATAR_URL =
+  'https://drive.google.com/thumbnail?id=1rtr_cAkHYQ1vKwDA2JmoFa9oUf8ywaF2&sz=s4000'
 
 const openExternal = (url: string) => window.App.openExternal(url)
 
@@ -37,7 +47,13 @@ export function AboutScreen() {
   }, [])
 
   return (
-    <Flex align="center" direction="column" gap="4" p="5" style={{ textAlign: 'center' }}>
+    <Flex
+      align="center"
+      direction="column"
+      gap="4"
+      p="5"
+      style={{ textAlign: 'center' }}
+    >
       {/* App */}
       <Flex align="center" direction="column" gap="1">
         <Heading size="6">{name || 'Kuizz'}</Heading>
@@ -53,9 +69,9 @@ export function AboutScreen() {
         <Flex align="center" direction="column" gap="3" p="2">
           <Avatar
             fallback="AS"
-            src={AVATAR_URL}
             radius="full"
             size="6"
+            src={AVATAR_URL}
             variant="solid"
           />
 
@@ -66,7 +82,11 @@ export function AboutScreen() {
             </Text>
           </Flex>
 
-          <Button onClick={() => openExternal(LINKEDIN_URL)} size="2" variant="soft">
+          <Button
+            onClick={() => openExternal(LINKEDIN_URL)}
+            size="2"
+            variant="soft"
+          >
             <FaLinkedin />
             LinkedIn
           </Button>
