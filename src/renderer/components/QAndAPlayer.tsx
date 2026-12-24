@@ -14,7 +14,7 @@ import QuizResult from './QuizResult'
 
 const LETTERS: AnswerLetter[] = ['A', 'B', 'C', 'D', 'E', 'F']
 
-const SHUFFLE_RESPONSES = false
+const SHUFFLE_RESPONSES = true
 
 export default function QAndAPlayer({
   selectedChapters,

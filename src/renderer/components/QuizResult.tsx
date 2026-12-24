@@ -8,13 +8,12 @@ import {
   Progress,
   Text,
 } from '@radix-ui/themes'
+import { FiCheckCircle } from 'react-icons/fi'
 import type { ChapterWithQuestions } from 'shared/types/quiz'
 import { useChForPlayer } from 'renderer/store/zustand/useChForPlayer'
 import { DisplayMode } from './EditableAnswer'
 
-export const countTotalQuestions = (
-  chapters: ChapterWithQuestions[]
-): number =>
+export const countTotalQuestions = (chapters: ChapterWithQuestions[]): number =>
   chapters.reduce((total, chapter) => total + chapter.questions.length, 0)
 
 // Ids des réponses marquées isCorrect
@@ -151,7 +150,20 @@ function QuizResult() {
                               Bonne réponse
                             </Badge>
                             {correctAnswers.map(a => (
-                              <DisplayMode key={a.id} value={a.answer} />
+                              <Box
+                                className=""
+                                key={a.id}
+                                style={{
+                                  display: "flex",
+                                  flexDirection: "row"
+                                }}
+                              >
+                                <DisplayMode value={a.answer} />
+                                <FiCheckCircle
+                                  aria-label="Bonne réponse"
+                                  className="h-4 w-4 text-green-600 shrink-0"
+                                />
+                              </Box>
                             ))}
                           </Box>
 

@@ -2,7 +2,7 @@
   "displayName": "Kuizz",
   "name": "Kuizz",
   "description": "Your awesome app description",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "main": "./node_modules/.dev/main/index.mjs",
   "resources": "src/resources",
   "author": {

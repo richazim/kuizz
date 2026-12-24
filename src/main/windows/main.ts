@@ -7,7 +7,7 @@ import { displayName } from '~/package.json'
 
 export async function MainWindow() {
   const window = createWindow({
-    id: 'main',
+    id: 'main', // Avec id: 'main', la fenêtre s'ouvre automatiquement sur la route #/main
     title: displayName,
     minWidth: 700,
     minHeight: 473,
