@@ -13,14 +13,10 @@ export function GroupsScreen() {
   const groups = useGroupsData(state => state.groups)
   const isLoaded = useGroupsData(state => state.isLoaded)
   const error = useGroupsData(state => state.error)
-  const init = useGroupsData(state => state.init)
   const insertGroup = useGroupsData(state => state.insertGroup)
   const deleteGroup = useGroupsData(state => state.deleteGroup)
 
-  // Charge les groupes depuis la base au montage
-  useEffect(() => {
-    init()
-  }, [init])
+  
 
   const navigateToCards = (groupId: number) =>
     navigate(`/groups/${groupId}/cards`)

@@ -12,60 +12,34 @@ import type { ChapterWithQuestions } from 'shared/types/quiz'
 import { useChForPlayer } from 'renderer/store/zustand/useChForPlayer'
 import { DisplayMode } from './EditableAnswer'
 
-export const countTotalQuestions = (chapters: ChapterWithQuestions[]): number =>
+export const countTotalQuestions = (
+  chapters: ChapterWithQuestions[]
+): number =>
   chapters.reduce((total, chapter) => total + chapter.questions.length, 0)
 
-export const getCorrectIds = (ref: ChapterWithQuestions[]) => {
-  return new Set<number>(
-    ref.flatMap(ch =>
-      ch.questions.flatMap(qu =>
-        qu.answers.filter(a => a.isCorrect).map(a => a.id)
+// Ids des réponses marquées isCorrect
+export const getCorrectIds = (chapters: ChapterWithQuestions[]) =>
+  new Set<number>(
+    chapters.flatMap(ch =>
+      ch.questions.flatMap(q =>
+        q.answers.filter(a => a.isCorrect).map(a => a.id)
       )
     )
   )
-}
 
-export const countIncorrectQuestions = (
-  chapters: ChapterWithQuestions[], // isCorrect = réponse choisie par le joueur
-  ref: ChapterWithQuestions[] // isCorrect = vraie bonne réponse
-): number => {
-  // Ensemble des ids des vraies bonnes réponses
-  const correctIds = getCorrectIds(ref)
-
-  console.log("correctIds", correctIds)
-
-  let total = 0
-
-  for (const ch of chapters) {
-    for (const qu of ch.questions) {
-      for (const ans of qu.answers) {
-        if (ans.isCorrect) {
-          const isReallyCorrect = correctIds.has(ans.id)
-          if (!isReallyCorrect) {
-            total++
-          }
-        }
-      }
-    }
-  }
-
-  return total
-}
-
+// Ne garde que les questions fausses : au moins une réponse diffère du corrigé
 export const removeCorrectAnswers = (
   chapters: ChapterWithQuestions[], // isCorrect = réponse choisie par le joueur
   ref: ChapterWithQuestions[] // isCorrect = vraie bonne réponse
 ): ChapterWithQuestions[] => {
-  const correctIds = getCorrectIds(ref) // calculé une seule fois
+  const correctIds = getCorrectIds(ref)
 
   return chapters
     .map(ch => ({
       ...ch,
-      questions: ch.questions.filter(qu => {
-        const chosen = qu.answers.find(a => a.isCorrect)
-        // On garde la question si pas de réponse choisie, ou si elle est fausse
-        return !chosen || !correctIds.has(chosen.id)
-      }),
+      questions: ch.questions.filter(q =>
+        q.answers.some(a => a.isCorrect !== correctIds.has(a.id))
+      ),
     }))
     .filter(ch => ch.questions.length > 0)
 }
@@ -76,19 +50,14 @@ function QuizResult() {
   const chapters = useChForPlayer(s => s.chapters)
   const ref = useChForPlayer(s => s.ref)
 
-  console.log(chapters[0].questions[0].answers, ref[0].questions[0].answers)
-
-  const newChapters = useMemo(() => removeCorrectAnswers(chapters, ref), [chapters])
-
-  const totalQuestions = useMemo(
-    () => countTotalQuestions(chapters),
-    [chapters]
+  const newChapters = useMemo(
+    () => removeCorrectAnswers(chapters, ref),
+    [chapters, ref]
   )
-  const totalIncorrectQuestions = useMemo(
-    () => countIncorrectQuestions(chapters, ref),
-    [chapters]
-  )
+  const correctIds = useMemo(() => getCorrectIds(ref), [ref])
 
+  const totalQuestions = countTotalQuestions(chapters)
+  const totalIncorrectQuestions = countTotalQuestions(newChapters)
   const totalCorrectQuestions = totalQuestions - totalIncorrectQuestions
   const percent =
     totalQuestions === 0
@@ -118,7 +87,7 @@ function QuizResult() {
       </Card>
 
       {/* ─── Dépliant des erreurs ─── */}
-      {percent === 100 ? (
+      {totalIncorrectQuestions === 0 ? (
         <Badge color="green" size="3">
           Aucune erreur, bravo !
         </Badge>
@@ -144,13 +113,12 @@ function QuizResult() {
                   <Text color="gray" size="1">
                     {ch.title}
                   </Text>
+
                   {ch.questions.map(q => {
-                    const userAnswer = q.answers.find(a => a.isCorrect)
-                    const correctAnswer = ref.find(cha => (
-                      cha.id === ch.id
-                    ))
-                    ?.questions.find(qua => (qua.id === q.id))
-                    ?.answers.find(ans => ans.isCorrect)
+                    const userAnswers = q.answers.filter(a => a.isCorrect)
+                    const correctAnswers = q.answers.filter(a =>
+                      correctIds.has(a.id)
+                    )
 
                     return (
                       <Card key={q.id} style={{ marginTop: '0.5rem' }}>
@@ -169,16 +137,22 @@ function QuizResult() {
                             <Badge color="red" mr="2">
                               Ta réponse
                             </Badge>
-                            <DisplayMode value={userAnswer?.answer ?? 'Aucune réponse'} />
+                            {userAnswers.length === 0 ? (
+                              <Text>Aucune réponse</Text>
+                            ) : (
+                              userAnswers.map(a => (
+                                <DisplayMode key={a.id} value={a.answer} />
+                              ))
+                            )}
                           </Box>
 
                           <Box>
                             <Badge color="green" mr="2">
                               Bonne réponse
                             </Badge>
-                            <Text style={{ wordBreak: 'break-word' }}>
-                              <DisplayMode value={correctAnswer?.answer ?? '-'} />
-                            </Text>
+                            {correctAnswers.map(a => (
+                              <DisplayMode key={a.id} value={a.answer} />
+                            ))}
                           </Box>
 
                           {q.why && (
@@ -186,15 +160,7 @@ function QuizResult() {
                               <Badge color="blue" mr="2">
                                 Pourquoi
                               </Badge>
-                              <Text
-                                color="gray"
-                                style={{
-                                  whiteSpace: 'pre-wrap',
-                                  wordBreak: 'break-word',
-                                }}
-                              >
-                                <DisplayMode value={q.why} />
-                              </Text>
+                              <DisplayMode value={q.why} />
                             </Box>
                           )}
                         </Flex>
