@@ -32,7 +32,7 @@ export default function QAndAEdition({
   const [questionStep, setQuestionStepStep] = useState(1)
 
   const [multiSelection, setMultiSelection] = useState(
-    chapters[chapterStep - 1].questions[questionStep - 1].answers.length >= 2
+    chapters[chapterStep - 1]?.questions[questionStep - 1]?.answers.length >= 2 || false
   )
 
   const addQuestion = useGroupsData(s => s.addQuestion)
